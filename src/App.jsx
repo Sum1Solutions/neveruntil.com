@@ -16,6 +16,28 @@ function DefinitionModal({ isOpen, onClose }) {
   );
 }
 
+function QuestionModal({ isOpen, onClose, context, onSubmit }) {
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+      <div className="bg-[#0b1220] border border-white/20 rounded-2xl w-full max-w-xl p-6 text-white text-sm">
+        <h3 className="text-lg font-semibold">Ask a question</h3>
+        <p className="mt-2 text-white/70">Your question will include the current practice context (finger, moon, steps, insight) so replies can be tailored.</p>
+        <form className="mt-3 flex flex-col gap-3" onSubmit={onSubmit}>
+          <textarea required className="w-full h-28 p-3 rounded-xl bg-white/5 border border-white/10 outline-none" placeholder="Type your question..." name="question" />
+          <div className="rounded-xl bg-white/5 border border-white/10 p-3 overflow-auto max-h-40">
+            <pre className="text-xs whitespace-pre-wrap break-words">{JSON.stringify(context, null, 2)}</pre>
+          </div>
+          <div className="flex items-center justify-end gap-2">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm">Cancel</button>
+            <button type="submit" className="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-sm">Send</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 function HeroMoon() {
   const [showModal, setShowModal] = React.useState(false);
   // Expect a looping GIF at /public/hero.gif
@@ -26,7 +48,7 @@ function HeroMoon() {
       <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${url})` }} aria-hidden="true" />
       <div className="absolute inset-0 bg-[#0b1220]/70" aria-hidden="true" />
       <div className="relative mx-auto max-w-5xl px-4 py-24 md:py-32 text-center">
-        <h1 className="text-4xl md:text-6xl leading-tight">A full moon over water.</h1>
+        <h1 className="text-4xl md:text-6xl leading-tight">How could you mistake your finger pointing at the moon for the moon itself?</h1>
         <p className="mt-6 text-lg md:text-xl text-white/90">
           Your finger can point to the moon, but it can’t touch it. Thoughts are like that — they point at life,
           but they aren’t the same as <em>living</em> it. That’s the whole idea of this site.
@@ -58,6 +80,7 @@ export default function NeverUntil() {
   const [paired, setPaired] = React.useState(true);
   const [showInsights, setShowInsights] = React.useState(true);
   const [pairIdx, setPairIdx] = React.useState(0);
+  const [showQuestion, setShowQuestion] = React.useState(false);
   const [recentFinger, setRecentFinger] = React.useState([]);
   const [recentMoon, setRecentMoon] = React.useState([]);
   const [recentPairs, setRecentPairs] = React.useState([]);
@@ -229,6 +252,26 @@ export default function NeverUntil() {
   const step2Example = paired ? moonText : "Choose one sensation now (contact, temperature, pressure, sound).";
   const step3Example = paired ? (insightText) : "Notice the urge to fix/control; let the body lead for one slow breath.";
 
+  const qaContext = {
+    paired,
+    finger: fingerText,
+    moon: moonText,
+    steps: [step1Example, step2Example, step3Example],
+    insight: insightText,
+  };
+
+  function handleAskSubmit(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = {
+      question: new FormData(form).get('question'),
+      context: qaContext,
+    };
+    console.log('QA payload (to send via CF AI Gateway later):', data);
+    setShowQuestion(false);
+    form.reset();
+  }
+
   function pickNovelIndex(length, recent) {
     const maxAttempts = 20;
     let attempt = 0;
@@ -352,12 +395,16 @@ export default function NeverUntil() {
             <button onClick={showNewPair} className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm">
               New Examples
             </button>
+            <button onClick={() => setShowQuestion(true)} className="ml-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm">
+              Ask a question
+            </button>
           </div>
           {showInsights && (
             <div className="mt-4 p-4 rounded-xl border border-white/10 bg-white/5 text-sm text-white/80">
               <p><strong>Insight:</strong> {insightText}</p>
             </div>
           )}
+          <QuestionModal isOpen={showQuestion} onClose={() => setShowQuestion(false)} context={qaContext} onSubmit={handleAskSubmit} />
         </section>
       </main>
 
