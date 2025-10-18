@@ -27,9 +27,9 @@ function HeroMoon() {
       <div className="absolute inset-0 bg-[#0b1220]/70" aria-hidden="true" />
       <div className="relative mx-auto max-w-5xl px-4 py-24 md:py-32 text-center">
         <h1 className="text-4xl md:text-6xl leading-tight">
-          You’re by the ocean. A full moon rises over the water.
+          A beautiful full moon is rising over water.
           <br className="hidden md:block" />
-          <span className="text-[#a9b4ce]">You point at it with your finger.</span>
+          <span className="text-[#a9b4ce]">Others, in the distance, must see this. How can you let them know?</span>
         </h1>
         <p className="mt-6 text-lg md:text-xl text-white/90">
           Your finger can point to the moon, but it can’t touch it. Thoughts are like that — they point at life,
