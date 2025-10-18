@@ -168,6 +168,42 @@ export default function NeverUntil() {
       moon: "Warm steam rising across my upper lip and nose.",
       insight: "Naming the smell invites the body. Craving narrows attention; sensing widens it to what’s here now."
     },
+    // Emotional pain oriented pairs
+    {
+      finger: "They don’t like me.",
+      moon: "A warm ache in the center of my chest, pulsing and softening as I breathe.",
+      insight: "Rejection is a story the mind tells; the body shows an ache. Meet the ache for one breath."
+    },
+    {
+      finger: "I was excluded and it hurts.",
+      moon: "Pressure in my throat and moisture gathering in my eyes.",
+      insight: "Let the body say how it is. Pressure and moisture are real; the storyline can wait."
+    },
+    {
+      finger: "My heart is breaking.",
+      moon: "A tight band across my chest that loosens a little on the exhale.",
+      insight: "Grief waves. Feel one wave at the shoreline of the chest."
+    },
+    {
+      finger: "I feel ashamed.",
+      moon: "Heat in my cheeks and a downward pull in my belly.",
+      insight: "Shame contracts the body. Name heat and pull; let the breath widen the space a touch."
+    },
+    {
+      finger: "I’m furious about what happened.",
+      moon: "Buzzing in my hands and jaw, energy that rises and falls.",
+      insight: "Anger is energy. Track the buzzing and its edges; you don’t have to act inside the surge."
+    },
+    {
+      finger: "I feel unsafe right now.",
+      moon: "The points of contact where my feet meet the floor and my back meets the chair.",
+      insight: "Safety can begin with contact. Find two points of support and stay with them."
+    },
+    {
+      finger: "I miss them so much.",
+      moon: "A hollow space behind the sternum that fills and empties with each breath.",
+      insight: "Missing is love in motion. Feel the hollow moving with the breath."
+    },
     { finger: "I can’t believe how I was treated.", moon: "Tightness in my chest and warmth of my breath on the exhale." },
     { finger: "My arthritis is killing me today.", moon: "A steady throb around my knuckles, rising and fading." },
     { finger: "What if this pain never goes away?", moon: "The exact edges of sensation in my knee right now." },
@@ -193,6 +229,10 @@ export default function NeverUntil() {
     const p = pairExamples[pairIdx % pairExamples.length];
     return p.insight || "Suffering is the urge in the thought; relief begins by feeling what’s actually here now.";
   }, [paired, pairIdx]);
+
+  const step1Example = paired ? fingerText : "Name the thought or craving you notice.";
+  const step2Example = paired ? moonText : "Choose one sensation now (contact, temperature, pressure, sound).";
+  const step3Example = paired ? (insightText) : "Notice the urge to fix/control; let the body lead for one slow breath.";
 
   function pickNovelIndex(length, recent) {
     const maxAttempts = 20;
@@ -300,17 +340,17 @@ export default function NeverUntil() {
             <div className="p-4 rounded-xl border border-white/10 bg-white/5">
               <div className="text-xs uppercase tracking-wide text-white/60">Step 1</div>
               <div className="mt-1 text-sm font-medium">See the finger</div>
-              <p className="mt-1 text-sm text-white/80">Name the thought or craving. Example: “Where’s my coffee?”</p>
+              <p className="mt-1 text-sm text-white/80">{step1Example}</p>
             </div>
             <div className="p-4 rounded-xl border border-white/10 bg-white/5">
               <div className="text-xs uppercase tracking-wide text-white/60">Step 2</div>
               <div className="mt-1 text-sm font-medium">Feel the moon</div>
-              <p className="mt-1 text-sm text-white/80">Pick one sensation right now. Example: “The smell at the rim,” or “warm steam at my lip.”</p>
+              <p className="mt-1 text-sm text-white/80">{step2Example}</p>
             </div>
             <div className="p-4 rounded-xl border border-white/10 bg-white/5">
               <div className="text-xs uppercase tracking-wide text-white/60">Step 3</div>
               <div className="mt-1 text-sm font-medium">Name the urge</div>
-              <p className="mt-1 text-sm text-white/80">Notice the pull to fix/control. Let the body lead for one slow breath.</p>
+              <p className="mt-1 text-sm text-white/80">{step3Example}</p>
             </div>
           </div>
           <div className="mt-4 flex items-center justify-center">
