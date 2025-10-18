@@ -18,12 +18,8 @@ function DefinitionModal({ isOpen, onClose }) {
 
 function HeroMoon() {
   const [showModal, setShowModal] = React.useState(false);
-  const images = [
-    'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2400&q=80',
-    'https://images.unsplash.com/photo-1688435801066-8a9b6c3b3b0c?auto=format&fit=crop&w=2400&q=80',
-    'https://images.unsplash.com/photo-1698532870401-2a6f4b7d2c4b?auto=format&fit=crop&w=2400&q=80'
-  ];
-  const url = images[Math.floor(Math.random() * images.length)];
+  // Expect a looping GIF at /public/hero.gif
+  const url = '/hero.gif';
 
   return (
     <div className="relative">
@@ -39,6 +35,7 @@ function HeroMoon() {
           Your finger can point to the moon, but it can’t touch it. Thoughts are like that — they point at life,
           but they aren’t the same as <em>living</em> it. That’s the whole idea of this site.
         </p>
+        <p className="mt-2 text-sm text-white/70">Hero uses a continuous GIF. Place your file at <code>/public/hero.gif</code>.</p>
         <div className="mt-6 flex flex-col items-center gap-3">
           <p className="text-base md:text-lg text-white/90">
             Think of it this way:
@@ -52,6 +49,7 @@ function HeroMoon() {
             <span className="opacity-70 text-xs mt-1">(Tap to learn more)</span>
           </button>
           <p className="text-xs text-white/60 mt-2 italic">Zen saying: “Don’t mistake the finger pointing at the moon for the moon itself.”</p>
+          <a href="#practice" className="text-xs underline text-white/80 hover:text-white mt-1">Jump to practice ↓</a>
         </div>
       </div>
       <DefinitionModal isOpen={showModal} onClose={() => setShowModal(false)} />
@@ -63,6 +61,7 @@ export default function NeverUntil() {
   const [fingerIdx, setFingerIdx] = React.useState(0);
   const [moonIdx, setMoonIdx] = React.useState(0);
   const [paired, setPaired] = React.useState(true);
+  const [showInsights, setShowInsights] = React.useState(true);
   const [pairIdx, setPairIdx] = React.useState(0);
   const [recentFinger, setRecentFinger] = React.useState([]);
   const [recentMoon, setRecentMoon] = React.useState([]);
@@ -159,7 +158,16 @@ export default function NeverUntil() {
     "The warmth of sunlight on the back of my hand."
   ];
   const pairExamples = [
-    { finger: "Where’s my coffee?", moon: "The smell of a fresh cup at the rim." },
+    {
+      finger: "Where’s my coffee?",
+      moon: "The smell of a fresh cup at the rim.",
+      insight: "Craving shows up as the thought about coffee; the body already offers coffee as smell. Notice the pull as a thought, and the scent as the experience."
+    },
+    {
+      finger: "Where’s the smell of my coffee?",
+      moon: "Warm steam rising across my upper lip and nose.",
+      insight: "Naming the smell invites the body. Craving narrows attention; sensing widens it to what’s here now."
+    },
     { finger: "I can’t believe how I was treated.", moon: "Tightness in my chest and warmth of my breath on the exhale." },
     { finger: "My arthritis is killing me today.", moon: "A steady throb around my knuckles, rising and fading." },
     { finger: "What if this pain never goes away?", moon: "The exact edges of sensation in my knee right now." },
@@ -179,6 +187,12 @@ export default function NeverUntil() {
   const moonText = paired
     ? pairExamples[pairIdx % pairExamples.length].moon
     : moonExamples[moonIdx % moonExamples.length];
+
+  const insightText = React.useMemo(() => {
+    if (!paired) return "Thoughts point; sensations touch. Notice the craving/control in the thought, and the simple contact in the body.";
+    const p = pairExamples[pairIdx % pairExamples.length];
+    return p.insight || "Suffering is the urge in the thought; relief begins by feeling what’s actually here now.";
+  }, [paired, pairIdx]);
 
   function pickNovelIndex(length, recent) {
     const maxAttempts = 20;
@@ -267,6 +281,10 @@ export default function NeverUntil() {
               <input type="checkbox" checked={paired} onChange={(e)=>setPaired(e.target.checked)} className="accent-[#7dd3fc]" />
               Correlated pairs (thought → matching sensation)
             </label>
+            <label className="inline-flex items-center gap-2 text-sm text-white/80">
+              <input type="checkbox" checked={showInsights} onChange={(e)=>setShowInsights(e.target.checked)} className="accent-[#7dd3fc]" />
+              Show insights
+            </label>
           </div>
           <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-5 rounded-2xl border border-white/10 backdrop-blur bg-white/5">
@@ -278,11 +296,33 @@ export default function NeverUntil() {
               <p className="mt-3 text-white/90"><em>{moonText}</em></p>
             </div>
           </div>
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="p-4 rounded-xl border border-white/10 bg-white/5">
+              <div className="text-xs uppercase tracking-wide text-white/60">Step 1</div>
+              <div className="mt-1 text-sm font-medium">See the finger</div>
+              <p className="mt-1 text-sm text-white/80">Name the thought or craving. Example: “Where’s my coffee?”</p>
+            </div>
+            <div className="p-4 rounded-xl border border-white/10 bg-white/5">
+              <div className="text-xs uppercase tracking-wide text-white/60">Step 2</div>
+              <div className="mt-1 text-sm font-medium">Feel the moon</div>
+              <p className="mt-1 text-sm text-white/80">Pick one sensation right now. Example: “The smell at the rim,” or “warm steam at my lip.”</p>
+            </div>
+            <div className="p-4 rounded-xl border border-white/10 bg-white/5">
+              <div className="text-xs uppercase tracking-wide text-white/60">Step 3</div>
+              <div className="mt-1 text-sm font-medium">Name the urge</div>
+              <p className="mt-1 text-sm text-white/80">Notice the pull to fix/control. Let the body lead for one slow breath.</p>
+            </div>
+          </div>
           <div className="mt-4 flex items-center justify-center">
             <button onClick={showNewPair} className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm">
               New Examples
             </button>
           </div>
+          {showInsights && (
+            <div className="mt-4 p-4 rounded-xl border border-white/10 bg-white/5 text-sm text-white/80">
+              <p><strong>Insight:</strong> {insightText}</p>
+            </div>
+          )}
         </section>
       </main>
 
