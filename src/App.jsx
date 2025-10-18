@@ -48,10 +48,9 @@ function HeroMoon() {
       <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${url})` }} aria-hidden="true" />
       <div className="absolute inset-0 bg-[#0b1220]/70" aria-hidden="true" />
       <div className="relative mx-auto max-w-5xl px-4 py-24 md:py-32 text-center">
-        <h1 className="text-4xl md:text-6xl leading-tight">How could you mistake your finger pointing at the moon for the moon itself?</h1>
+        <h1 className="text-4xl md:text-6xl leading-tight">Do not mistake the finger pointing at the moon for the moon.</h1>
         <p className="mt-6 text-lg md:text-xl text-white/90">
-          Your finger can point to the moon, but it can’t touch it. Thoughts are like that — they point at life,
-          but they aren’t the same as <em>living</em> it. That’s the whole idea of this site.
+          Metaphor: the finger stands for a thought; the moon stands for direct experience. Analogy: as a finger points to the moon, a thought points to life—useful for pointing, not for touching.
         </p>
         <div className="mt-6 flex flex-col items-center gap-3">
           <p className="text-base md:text-lg text-white/90">
