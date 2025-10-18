@@ -80,7 +80,9 @@ export default function NeverUntil() {
   const [showQuestion, setShowQuestion] = React.useState(false);
   const [recentFinger, setRecentFinger] = React.useState([]);
   const [recentMoon, setRecentMoon] = React.useState([]);
-  const [recentPairs, setRecentPairs] = React.useState([]);
+  const [recentPairs, setRecentPairs] = React.useState([]); // stores keys of pairs
+  const [category, setCategory] = React.useState('All'); // All | Craving | Social | Pain | Aging
+  const [difficulty, setDifficulty] = React.useState('All'); // All | Easy | Medium | Hard
   const fingerExamples = [
     "I can’t believe I failed that test.",
     "They don’t like me.",
@@ -174,49 +176,123 @@ export default function NeverUntil() {
   ];
   const pairExamples = [
     {
-      finger: "Where’s my coffee?",
-      moon: "The smell of a fresh cup at the rim.",
-      insight: "Craving shows up as the thought about coffee; the body already offers coffee as smell. Notice the pull as a thought, and the scent as the experience."
+      finger: "I want coffee.",
+      moon: "The smell at the rim and warmth at my lip.",
+      category: 'Craving',
+      difficulty: 'Easy',
+      insight: "Craving shows up as a thought. The body already offers coffee as smell and warmth—touch what is here."
+    },
+    // Pain & aging oriented
+    {
+      finger: "My back hurts and I can’t stand it.",
+      moon: "A band of heat in my lower back that shifts slightly with each exhale.",
+      category: 'Pain',
+      difficulty: 'Medium',
+      insight: "‘Can’t stand it’ is a thought. Track heat/shift on exhale; suffering eases when sensation is met."
     },
     {
-      finger: "Where’s the smell of my coffee?",
-      moon: "Warm steam rising across my upper lip and nose.",
-      insight: "Naming the smell invites the body. Craving narrows attention; sensing widens it to what’s here now."
+      finger: "This pain means I’m broken.",
+      moon: "Pressure at one exact point, then a softer area around it.",
+      category: 'Pain',
+      difficulty: 'Hard',
+      insight: "Meaning is a story. Sensation has edges and gradients—meet the exact point and the soft ring."
     },
-    // Emotional pain oriented pairs
+    {
+      finger: "I don’t have the energy I used to.",
+      moon: "The weight of my body supported by the chair and the temperature on my cheeks.",
+      category: 'Aging',
+      difficulty: 'Easy',
+      insight: "Support and temperature are here now. Let the body name supports before the mind compares."
+    },
+    {
+      finger: "I’m afraid of losing independence.",
+      moon: "The rhythm of breath at my nostrils and the feeling of my feet in my shoes.",
+      category: 'Aging',
+      difficulty: 'Medium',
+      insight: "Fear projects ahead. Rhythm and contact are present; begin with two anchors."
+    },
+    {
+      finger: "I need coffee to feel okay.",
+      moon: "Saliva gathering under my tongue; breath moving in my chest.",
+      category: 'Craving',
+      difficulty: 'Easy',
+      insight: "Needing is a story. Sensations show what is true now—saliva, breath, warmth."
+    },
+    {
+      finger: "I can’t focus without a coffee.",
+      moon: "Weight of my body on the chair and the contact of feet with the floor.",
+      category: 'Craving',
+      difficulty: 'Medium',
+      insight: "Grounding contact widens attention. The mind says ‘can’t’; the body shows support."
+    },
+    {
+      finger: "If I don’t get coffee soon I’ll crash.",
+      moon: "Cool air at the tip of my nose and the rise/fall of my belly.",
+      category: 'Craving',
+      difficulty: 'Medium',
+      insight: "Forecasts are thoughts. Meet two reliable sensations and watch urgency soften."
+    },
+    {
+      finger: "Coffee will fix how I feel.",
+      moon: "A knot in my stomach that eases a little on the exhale.",
+      category: 'Craving',
+      difficulty: 'Hard',
+      insight: "Notice the fixer-story. Feel the knot itself; relief begins with contact, not fixing."
+    },
+    {
+      finger: "I want to do something I know I shouldn't.",
+      moon: "Tingling in my hands and a pull in my belly that rises and falls.",
+      category: 'Craving',
+      difficulty: 'Medium',
+      insight: "Notice urge-energy in hands/belly. Meet the energy; name it. Choices get clearer from contact."
+    },
     {
       finger: "They don’t like me.",
       moon: "A warm ache in the center of my chest, pulsing and softening as I breathe.",
+      category: 'Social',
+      difficulty: 'Medium',
       insight: "Rejection is a story the mind tells; the body shows an ache. Meet the ache for one breath."
     },
     {
       finger: "I was excluded and it hurts.",
       moon: "Pressure in my throat and moisture gathering in my eyes.",
+      category: 'Social',
+      difficulty: 'Medium',
       insight: "Let the body say how it is. Pressure and moisture are real; the storyline can wait."
     },
     {
       finger: "My heart is breaking.",
       moon: "A tight band across my chest that loosens a little on the exhale.",
+      category: 'Social',
+      difficulty: 'Hard',
       insight: "Grief waves. Feel one wave at the shoreline of the chest."
     },
     {
       finger: "I feel ashamed.",
       moon: "Heat in my cheeks and a downward pull in my belly.",
+      category: 'Social',
+      difficulty: 'Hard',
       insight: "Shame contracts the body. Name heat and pull; let the breath widen the space a touch."
     },
     {
       finger: "I’m furious about what happened.",
       moon: "Buzzing in my hands and jaw, energy that rises and falls.",
+      category: 'Social',
+      difficulty: 'Hard',
       insight: "Anger is energy. Track the buzzing and its edges; you don’t have to act inside the surge."
     },
     {
       finger: "I feel unsafe right now.",
       moon: "The points of contact where my feet meet the floor and my back meets the chair.",
+      category: 'Social',
+      difficulty: 'Easy',
       insight: "Safety can begin with contact. Find two points of support and stay with them."
     },
     {
       finger: "I miss them so much.",
       moon: "A hollow space behind the sternum that fills and empties with each breath.",
+      category: 'Social',
+      difficulty: 'Medium',
       insight: "Missing is love in motion. Feel the hollow moving with the breath."
     },
     { finger: "I can’t believe how I was treated.", moon: "Tightness in my chest and warmth of my breath on the exhale." },
@@ -232,18 +308,28 @@ export default function NeverUntil() {
     { finger: "I’m angry about how that meeting went.", moon: "The temperature of the room on my cheeks." }
   ];
 
+  // Filter active pairs by category/difficulty when paired mode is on, then order by difficulty Easy→Medium→Hard
+  const activePairs = React.useMemo(() => {
+    const filtered = pairExamples.filter(p =>
+      (category === 'All' || p.category === category) &&
+      (difficulty === 'All' || p.difficulty === difficulty)
+    );
+    const order = { Easy: 0, Medium: 1, Hard: 2 };
+    return filtered.sort((a,b) => (order[a.difficulty] ?? 3) - (order[b.difficulty] ?? 3));
+  }, [pairExamples, category, difficulty]);
+
   const fingerText = paired
-    ? pairExamples[pairIdx % pairExamples.length].finger
+    ? (activePairs.length ? activePairs[pairIdx % activePairs.length].finger : '')
     : fingerExamples[fingerIdx % fingerExamples.length];
   const moonText = paired
-    ? pairExamples[pairIdx % pairExamples.length].moon
+    ? (activePairs.length ? activePairs[pairIdx % activePairs.length].moon : '')
     : moonExamples[moonIdx % moonExamples.length];
 
   const insightText = React.useMemo(() => {
     if (!paired) return "Thoughts point; sensations touch. Notice the craving/control in the thought, and the simple contact in the body.";
-    const p = pairExamples[pairIdx % pairExamples.length];
+    const p = (activePairs.length ? activePairs[pairIdx % activePairs.length] : undefined);
     return p.insight || "Suffering is the urge in the thought; relief begins by feeling what’s actually here now.";
-  }, [paired, pairIdx]);
+  }, [paired, pairIdx, activePairs]);
 
   const step1Example = paired ? fingerText : "Name the thought or craving you notice.";
   const step2Example = paired ? moonText : "Choose one sensation now (contact, temperature, pressure, sound).";
@@ -282,21 +368,21 @@ export default function NeverUntil() {
 
   React.useEffect(() => {
     // Randomize initial selections on mount, avoiding immediate repeats
-    setFingerIdx(pickNovelIndex(fingerExamples.length, []));
-    setMoonIdx(pickNovelIndex(moonExamples.length, []));
-    setPairIdx(pickNovelIndex(pairExamples.length, []));
+    setFingerIdx(0);
+    setMoonIdx(0);
+    setPairIdx(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // When filters change while paired is on, restart the sequence at the beginning
+  React.useEffect(() => {
+    if (paired) setPairIdx(0);
+  }, [paired, category, difficulty]);
+
   function showNewPair() {
     if (paired) {
-      const pIdx = pickNovelIndex(pairExamples.length, recentPairs);
-      setPairIdx(pIdx);
-      setRecentPairs((prev) => {
-        const next = [...prev, pIdx];
-        if (next.length > 10) next.shift();
-        return next;
-      });
+      if (!activePairs.length) return;
+      setPairIdx((i) => (i + 1) % activePairs.length);
     } else {
       const fIdx = pickNovelIndex(fingerExamples.length, recentFinger);
       const mIdx = pickNovelIndex(moonExamples.length, recentMoon);
@@ -351,7 +437,7 @@ export default function NeverUntil() {
         <section id="practice" className="mx-auto max-w-5xl px-4 py-20 border-t border-white/10">
           <h2 className="text-2xl md:text-3xl mb-2">Try It Yourself</h2>
           <p className="text-white/70 text-sm">Suffering is the finger pointing at pain. Pain is a sensation right now. Practice noticing the difference: see the thought, then feel what’s here.</p>
-          <div className="mt-4 flex items-center gap-3">
+          <div className="mt-4 flex items-center gap-3 flex-wrap">
             <label className="inline-flex items-center gap-2 text-sm text-white/80">
               <input type="checkbox" checked={paired} onChange={(e)=>setPaired(e.target.checked)} className="accent-[#7dd3fc]" />
               Correlated pairs (thought → matching sensation)
@@ -360,6 +446,25 @@ export default function NeverUntil() {
               <input type="checkbox" checked={showInsights} onChange={(e)=>setShowInsights(e.target.checked)} className="accent-[#7dd3fc]" />
               Show insights
             </label>
+            <div className="inline-flex items-center gap-2 text-sm text-white/80">
+              <span>Category</span>
+              <select value={category} onChange={(e)=>setCategory(e.target.value)} className="bg-white/5 border border-white/10 rounded-lg px-2 py-1">
+                <option>All</option>
+                <option>Craving</option>
+                <option>Social</option>
+                <option>Pain</option>
+                <option>Aging</option>
+              </select>
+            </div>
+            <div className="inline-flex items-center gap-2 text-sm text-white/80">
+              <span>Difficulty</span>
+              <select value={difficulty} onChange={(e)=>setDifficulty(e.target.value)} className="bg-white/5 border border-white/10 rounded-lg px-2 py-1">
+                <option>All</option>
+                <option>Easy</option>
+                <option>Medium</option>
+                <option>Hard</option>
+              </select>
+            </div>
           </div>
           <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-5 rounded-2xl border border-white/10 backdrop-blur bg-white/5">
