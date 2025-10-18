@@ -60,11 +60,13 @@ function HeroMoon() {
 }
 
 export default function NeverUntil() {
-  const [showFinger, setShowFinger] = React.useState(true);
-  const [fingerIdx, setFingerIdx] = React.useState(() => Math.floor(Math.random() * 30));
-  const [moonIdx, setMoonIdx] = React.useState(() => Math.floor(Math.random() * 30));
+  const [fingerIdx, setFingerIdx] = React.useState(0);
+  const [moonIdx, setMoonIdx] = React.useState(0);
+  const [paired, setPaired] = React.useState(true);
+  const [pairIdx, setPairIdx] = React.useState(0);
   const [recentFinger, setRecentFinger] = React.useState([]);
   const [recentMoon, setRecentMoon] = React.useState([]);
+  const [recentPairs, setRecentPairs] = React.useState([]);
   const fingerExamples = [
     "I can’t believe I failed that test.",
     "They don’t like me.",
@@ -95,7 +97,23 @@ export default function NeverUntil() {
     "They should understand me.",
     "I’ll feel better when this is done.",
     "I have to make the perfect choice.",
-    "I’m probably making a mistake."
+    "I’m probably making a mistake.",
+    // Adult-oriented situations
+    "I can’t believe how I was treated.",
+    "My arthritis is killing me today.",
+    "What if I can’t afford retirement?",
+    "I’m worried about my parents’ health.",
+    "I should be further along in my career.",
+    "The mortgage is stressing me out.",
+    "I’m exhausted from caregiving.",
+    "What if this pain never goes away?",
+    "I don’t have the energy I used to.",
+    "I’m falling behind on medical bills.",
+    "I hate that I need help for simple things.",
+    "I’m angry about how that meeting went.",
+    "I feel invisible in this conversation.",
+    "I should have advocated for myself more.",
+    "I miss how things used to be."
   ];
   const moonExamples = [
     "Cool air on the tip of my nose.",
@@ -127,10 +145,40 @@ export default function NeverUntil() {
     "The quiet hum of electronics.",
     "The exact point where my feet meet the floor.",
     "The taste lingering after a sip of water.",
-    "The subtle sway of my body while sitting."
+    "The subtle sway of my body while sitting.",
+    // Adult-oriented direct experiences
+    "A steady throb around my knuckles.",
+    "Warmth spreading in my palms when I rub them.",
+    "The pull at the back of my knees when I stand.",
+    "The gentle stretch along my neck when I tilt my head.",
+    "Tenderness around my lower back as I breathe.",
+    "A soft buzzing in my feet after a walk.",
+    "The cool rim of the mug against my lip.",
+    "The texture of the page under my fingertips.",
+    "The slight tremble in my thighs as I sit down.",
+    "The warmth of sunlight on the back of my hand."
   ];
-  const fingerText = fingerExamples[fingerIdx % fingerExamples.length];
-  const moonText = moonExamples[moonIdx % moonExamples.length];
+  const pairExamples = [
+    { finger: "Where’s my coffee?", moon: "The smell of a fresh cup at the rim." },
+    { finger: "I can’t believe how I was treated.", moon: "Tightness in my chest and warmth of my breath on the exhale." },
+    { finger: "My arthritis is killing me today.", moon: "A steady throb around my knuckles, rising and fading." },
+    { finger: "What if this pain never goes away?", moon: "The exact edges of sensation in my knee right now." },
+    { finger: "I should be further along by now.", moon: "The feeling of my feet on the floor—pressure, temperature, contact." },
+    { finger: "I’m exhausted from caregiving.", moon: "The weight of my body in the chair and the ease of one slow breath." },
+    { finger: "I’m worried about my parents’ health.", moon: "Cool air on the tip of my nose as I inhale." },
+    { finger: "I should have advocated for myself more.", moon: "The sensation of my tongue resting on the roof of my mouth." },
+    { finger: "I miss how things used to be.", moon: "The warmth of sunlight on the back of my hand." },
+    { finger: "The mortgage is stressing me out.", moon: "The texture of fabric against my skin—rough, smooth, soft." },
+    { finger: "I feel invisible in this conversation.", moon: "The vibration of my phone on the desk, faint and brief." },
+    { finger: "I’m angry about how that meeting went.", moon: "The temperature of the room on my cheeks." }
+  ];
+
+  const fingerText = paired
+    ? pairExamples[pairIdx % pairExamples.length].finger
+    : fingerExamples[fingerIdx % fingerExamples.length];
+  const moonText = paired
+    ? pairExamples[pairIdx % pairExamples.length].moon
+    : moonExamples[moonIdx % moonExamples.length];
 
   function pickNovelIndex(length, recent) {
     const maxAttempts = 20;
@@ -143,20 +191,35 @@ export default function NeverUntil() {
     return idx;
   }
 
-  function showNewExample() {
-    if (showFinger) {
-      const idx = pickNovelIndex(fingerExamples.length, recentFinger);
-      setFingerIdx(idx);
-      setRecentFinger((prev) => {
-        const next = [...prev, idx];
+  React.useEffect(() => {
+    // Randomize initial selections on mount, avoiding immediate repeats
+    setFingerIdx(pickNovelIndex(fingerExamples.length, []));
+    setMoonIdx(pickNovelIndex(moonExamples.length, []));
+    setPairIdx(pickNovelIndex(pairExamples.length, []));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function showNewPair() {
+    if (paired) {
+      const pIdx = pickNovelIndex(pairExamples.length, recentPairs);
+      setPairIdx(pIdx);
+      setRecentPairs((prev) => {
+        const next = [...prev, pIdx];
         if (next.length > 10) next.shift();
         return next;
       });
     } else {
-      const idx = pickNovelIndex(moonExamples.length, recentMoon);
-      setMoonIdx(idx);
+      const fIdx = pickNovelIndex(fingerExamples.length, recentFinger);
+      const mIdx = pickNovelIndex(moonExamples.length, recentMoon);
+      setFingerIdx(fIdx);
+      setMoonIdx(mIdx);
+      setRecentFinger((prev) => {
+        const next = [...prev, fIdx];
+        if (next.length > 10) next.shift();
+        return next;
+      });
       setRecentMoon((prev) => {
-        const next = [...prev, idx];
+        const next = [...prev, mIdx];
         if (next.length > 10) next.shift();
         return next;
       });
@@ -196,30 +259,29 @@ export default function NeverUntil() {
           </p>
         </section>
 
-        <section id="practice" className="mx-auto max-w-4xl px-4 py-20 border-t border-white/10">
-          <h2 className="text-2xl md:text-3xl mb-6">Try It Yourself</h2>
-          <div className="mt-8 p-5 rounded-2xl border border-white/10 backdrop-blur bg-white/5">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-sm text-white/70">Practice:</p>
-                <h3 className="text-lg font-medium">Finger (Thought) → Moon (Direct Experience)</h3>
-              </div>
-              <div className="flex items-center gap-2">
-                <button onClick={() => setShowFinger((s)=>!s)} className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm">
-                  {showFinger ? 'Show Moon' : 'Show Finger'}
-                </button>
-                <button onClick={showNewExample} className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm">
-                  New Example
-                </button>
-              </div>
+        <section id="practice" className="mx-auto max-w-5xl px-4 py-20 border-t border-white/10">
+          <h2 className="text-2xl md:text-3xl mb-2">Try It Yourself</h2>
+          <p className="text-white/70 text-sm">Suffering is the finger pointing at pain. Pain is a sensation right now. Practice noticing the difference: see the thought, then feel what’s here.</p>
+          <div className="mt-4 flex items-center gap-3">
+            <label className="inline-flex items-center gap-2 text-sm text-white/80">
+              <input type="checkbox" checked={paired} onChange={(e)=>setPaired(e.target.checked)} className="accent-[#7dd3fc]" />
+              Correlated pairs (thought → matching sensation)
+            </label>
+          </div>
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-5 rounded-2xl border border-white/10 backdrop-blur bg-white/5">
+              <h3 className="text-lg font-medium">Finger (Thought)</h3>
+              <p className="mt-3 text-[#a9b4ce]"><em>{fingerText}</em></p>
             </div>
-            <div className="mt-4">
-              {showFinger ? (
-                <p className="text-[#a9b4ce]"><em>{fingerText}</em></p>
-              ) : (
-                <p className="text-white/90"><em>{moonText}</em></p>
-              )}
+            <div className="p-5 rounded-2xl border border-white/10 backdrop-blur bg-white/5">
+              <h3 className="text-lg font-medium">Moon (Direct Experience)</h3>
+              <p className="mt-3 text-white/90"><em>{moonText}</em></p>
             </div>
+          </div>
+          <div className="mt-4 flex items-center justify-center">
+            <button onClick={showNewPair} className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm">
+              New Examples
+            </button>
           </div>
         </section>
       </main>
