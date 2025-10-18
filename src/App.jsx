@@ -61,10 +61,107 @@ function HeroMoon() {
 
 export default function NeverUntil() {
   const [showFinger, setShowFinger] = React.useState(true);
-  const fingerExamples = ["I can’t believe I failed that test.", "They don’t like me.", "I’ll never get this right."];
-  const moonExamples = ["The glow of a full moon.", "A deep breath that fills my chest.", "The sound of wind in the trees."];
-  const fingerText = fingerExamples[Math.floor(Math.random() * fingerExamples.length)];
-  const moonText = moonExamples[Math.floor(Math.random() * moonExamples.length)];
+  const [fingerIdx, setFingerIdx] = React.useState(() => Math.floor(Math.random() * 30));
+  const [moonIdx, setMoonIdx] = React.useState(() => Math.floor(Math.random() * 30));
+  const [recentFinger, setRecentFinger] = React.useState([]);
+  const [recentMoon, setRecentMoon] = React.useState([]);
+  const fingerExamples = [
+    "I can’t believe I failed that test.",
+    "They don’t like me.",
+    "I’ll never get this right.",
+    "What if this goes wrong?",
+    "I should have said something different.",
+    "This always happens to me.",
+    "I need to figure this out right now.",
+    "Why did they do that?",
+    "I’m falling behind.",
+    "I wish I were more confident.",
+    "I can’t stop thinking about it.",
+    "I mustn’t make mistakes.",
+    "They probably think I’m weird.",
+    "I need a plan for everything.",
+    "How will I explain this?",
+    "I shouldn’t feel this way.",
+    "It would be better if I were different.",
+    "I have to fix this immediately.",
+    "This is unacceptable.",
+    "I’m not doing enough.",
+    "I have to be certain first.",
+    "What does this mean about me?",
+    "I can’t relax yet.",
+    "I need to control the outcome.",
+    "Why can’t I stop worrying?",
+    "If only I had more time.",
+    "They should understand me.",
+    "I’ll feel better when this is done.",
+    "I have to make the perfect choice.",
+    "I’m probably making a mistake."
+  ];
+  const moonExamples = [
+    "Cool air on the tip of my nose.",
+    "The rise and fall of my breath in my chest.",
+    "Warmth where my hands touch each other.",
+    "The texture of fabric against my skin.",
+    "The weight of my body on the chair.",
+    "A swallow moving down my throat.",
+    "The sound of a distant car passing.",
+    "Light shimmering on a screen.",
+    "The stretch of my back as I sit up.",
+    "Saliva pooling under my tongue.",
+    "The soft flicker of a shadow on the wall.",
+    "Heartbeat tapping in my neck.",
+    "The smell of coffee in the room.",
+    "The pause after an exhale.",
+    "The quiet between two sounds.",
+    "A tender ache in my shoulders.",
+    "The temperature of the room on my cheeks.",
+    "The shape of my feet inside my shoes.",
+    "The contact of fingers on keys.",
+    "Tongue resting on the roof of my mouth.",
+    "The way light changes as a cloud moves.",
+    "A bird call from outside.",
+    "The scent of soap on my hands.",
+    "A yawn arriving on its own.",
+    "Coolness of an inhale through my nose.",
+    "Warmth spreading in my chest.",
+    "The quiet hum of electronics.",
+    "The exact point where my feet meet the floor.",
+    "The taste lingering after a sip of water.",
+    "The subtle sway of my body while sitting."
+  ];
+  const fingerText = fingerExamples[fingerIdx % fingerExamples.length];
+  const moonText = moonExamples[moonIdx % moonExamples.length];
+
+  function pickNovelIndex(length, recent) {
+    const maxAttempts = 20;
+    let attempt = 0;
+    let idx = Math.floor(Math.random() * length);
+    while (recent.includes(idx) && attempt < maxAttempts) {
+      idx = Math.floor(Math.random() * length);
+      attempt++;
+    }
+    return idx;
+  }
+
+  function showNewExample() {
+    if (showFinger) {
+      const idx = pickNovelIndex(fingerExamples.length, recentFinger);
+      setFingerIdx(idx);
+      setRecentFinger((prev) => {
+        const next = [...prev, idx];
+        if (next.length > 10) next.shift();
+        return next;
+      });
+    } else {
+      const idx = pickNovelIndex(moonExamples.length, recentMoon);
+      setMoonIdx(idx);
+      setRecentMoon((prev) => {
+        const next = [...prev, idx];
+        if (next.length > 10) next.shift();
+        return next;
+      });
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#0b1220] text-[#e6e9ef] font-sans">
@@ -104,12 +201,17 @@ export default function NeverUntil() {
           <div className="mt-8 p-5 rounded-2xl border border-white/10 backdrop-blur bg-white/5">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-white/70">Interactive pointer:</p>
-                <h3 className="text-lg font-medium">Finger → Moon</h3>
+                <p className="text-sm text-white/70">Practice:</p>
+                <h3 className="text-lg font-medium">Finger (Thought) → Moon (Direct Experience)</h3>
               </div>
-              <button onClick={() => setShowFinger((s)=>!s)} className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm">
-                {showFinger ? 'Show Moon' : 'Show Finger'}
-              </button>
+              <div className="flex items-center gap-2">
+                <button onClick={() => setShowFinger((s)=>!s)} className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm">
+                  {showFinger ? 'Show Moon' : 'Show Finger'}
+                </button>
+                <button onClick={showNewExample} className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm">
+                  New Example
+                </button>
+              </div>
             </div>
             <div className="mt-4">
               {showFinger ? (
