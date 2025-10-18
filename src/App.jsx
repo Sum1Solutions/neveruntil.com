@@ -48,7 +48,8 @@ function HeroMoon() {
       <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${url})` }} aria-hidden="true" />
       <div className="absolute inset-0 bg-[#0b1220]/70" aria-hidden="true" />
       <div className="relative mx-auto max-w-5xl px-4 py-24 md:py-32 text-center">
-        <h1 className="text-4xl md:text-6xl leading-tight">Zen saying: Don’t mistake the finger pointing at the moon for the moon itself.</h1>
+        <h1 className="text-4xl md:text-6xl leading-tight"><em>Don’t mistake the finger pointing at the moon for the moon itself.</em></h1>
+        <p className="mt-1 text-sm text-white/70">— Zen saying</p>
         <p className="mt-6 text-lg md:text-xl text-white/90">It means thoughts point at life; direct experience is life.</p>
         <div className="mt-6 flex flex-col items-center gap-3">
           <p className="text-base md:text-lg text-white/90">
@@ -332,8 +333,12 @@ export default function NeverUntil() {
   }, [paired, pairIdx, activePairs]);
 
   const step1Example = paired ? fingerText : "Name the thought or craving you notice.";
-  const step2Example = paired ? moonText : "Choose one sensation now (contact, temperature, pressure, sound).";
-  const step3Example = paired ? (insightText) : "Notice the urge to fix/control; let the body lead for one slow breath.";
+  const step2Example = paired
+    ? `This is a thought (finger), not the experience itself (moon). ${insightText}`
+    : "Recognize: thoughts point; experience touches."
+  const step3Example = paired
+    ? `${moonText} If gratitude or compassion arises, include it.`
+    : "Choose one sensation now (contact, temperature, pressure, sound). If gratitude or compassion arises, include it.";
 
   const qaContext = {
     paired,
@@ -484,12 +489,12 @@ export default function NeverUntil() {
             </div>
             <div className="p-4 rounded-xl border border-white/10 bg-white/5">
               <div className="text-xs uppercase tracking-wide text-white/60">Step 2</div>
-              <div className="mt-1 text-sm font-medium">Feel the moon</div>
+              <div className="mt-1 text-sm font-medium">Recognize finger, not moon</div>
               <p className="mt-1 text-sm text-white/80">{step2Example}</p>
             </div>
             <div className="p-4 rounded-xl border border-white/10 bg-white/5">
               <div className="text-xs uppercase tracking-wide text-white/60">Step 3</div>
-              <div className="mt-1 text-sm font-medium">Name the urge</div>
+              <div className="mt-1 text-sm font-medium">Feel the moon</div>
               <p className="mt-1 text-sm text-white/80">{step3Example}</p>
             </div>
           </div>
