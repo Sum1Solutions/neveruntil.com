@@ -1,5 +1,7 @@
 # NeverUntil
 
+> You'll never touch the moon until you realize what you are pointing at.
+
 A minimal React + Vite + Tailwind site ready for Cloudflare Pages.
 
 ## Concept & Purpose
